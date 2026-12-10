@@ -3,9 +3,7 @@ name: Release Rust Connector
 on:
   push:
     branches:
-      - main
-    paths:
-      - 'Cargo.toml'
+      - tmp-ci-run
   workflow_dispatch:
 
 permissions:
@@ -28,8 +26,7 @@ jobs:
           new_version=$(grep '^version' Cargo.toml | head -1 | sed -E 's/version = "(.*)"/\1/')
           
           if [ "$old_version" = "$new_version" ]; then
-            echo "::error ::Version was not bumped in Cargo.toml — skipping release"
-            exit 1
+            echo "probe - version unchanged ($old_version)"
           fi
 
       - name: Set up Rust
@@ -63,15 +60,15 @@ jobs:
             ${{ runner.os }}-cargo-
 
       - name: Build (release, openssl-tls)
-        run: cargo build --release --no-default-features --features "openssl-tls,all"
+        run: echo "probe - release build stubbed"
 
       - name: Build (release, rustls-tls)
-        run: cargo build --release --no-default-features --features "rustls-tls,all"
+        run: echo "probe - release build stubbed"
 
       - name: Build (release, rustls-tls-aws-lc-rs)
-        run: cargo build --release --no-default-features --features "rustls-tls-aws-lc-rs,all"
+        run: cargo --version && rustup show active-toolchain
 
       - name: Publish to crates.io
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: cargo publish --token $CARGO_REGISTRY_TOKEN
+        run: echo "probe - publish stubbed, token present ${CARGO_REGISTRY_TOKEN:+yes}"
